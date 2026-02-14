@@ -1,0 +1,82 @@
+# =============================================================================
+# TERRAFORM.TFVARS.EXAMPLE - Example Variable Values
+# =============================================================================
+# Copy this file to terraform.tfvars and fill in your actual values:
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# terraform.tfvars is automatically loaded by Terraform.
+# NOTE: Add terraform.tfvars to .gitignore if it contains sensitive data!
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# REQUIRED VALUES - You MUST change these
+# -----------------------------------------------------------------------------
+
+# Your existing VPC ID
+# Find with: aws ec2 describe-vpcs --query 'Vpcs[*].[VpcId,Tags[?Key==`Name`].Value|[0]]' --output table
+vpc_id = "vpc-xxxxxxxxxxxxxxxxx"
+
+# Your subnet IDs (at least one, preferably multiple for high availability)
+# Find with: aws ec2 describe-subnets --filters "Name=vpc-id,Values=YOUR_VPC_ID" --query 'Subnets[*].[SubnetId,AvailabilityZone,CidrBlock]' --output table
+subnet_ids = [
+  "subnet-xxxxxxxxxxxxxxxxx", # eu-west-1a
+  "subnet-yyyyyyyyyyyyyyyyy", # eu-west-1b
+]
+
+# -----------------------------------------------------------------------------
+# PROJECT SETTINGS - Customize for your project
+# -----------------------------------------------------------------------------
+
+project_name = "my-ecs-app"
+environment  = "dev"
+aws_region   = "eu-west-1"
+
+# -----------------------------------------------------------------------------
+# ECS TASK SETTINGS
+# -----------------------------------------------------------------------------
+
+container_image_tag = "latest"
+container_cpu       = 256  # 0.25 vCPU
+container_memory    = 512  # 512 MB
+
+# Environment variables for your container
+container_environment = {
+  LOG_LEVEL   = "info"
+  # Add your application-specific environment variables here
+  # DATABASE_URL = "postgresql://..."  # Consider using AWS Secrets Manager instead
+}
+
+# Where EFS is mounted inside the container
+efs_mount_path = "/mnt/efs"
+
+# Whether tasks get public IPs (true for public subnets, false for private)
+assign_public_ip = true
+
+# -----------------------------------------------------------------------------
+# SCHEDULE SETTINGS - When does the task run?
+# -----------------------------------------------------------------------------
+
+# Every Wednesday at 9:00 AM
+schedule_expression = "cron(0 9 ? * WED *)"
+schedule_timezone   = "Europe/Paris"
+schedule_enabled    = true
+
+# Other schedule examples:
+# "cron(0 8 1 * ? *)"     = First day of every month at 8 AM
+# "cron(0 0 ? * MON-FRI *)" = Every weekday at midnight
+# "rate(1 hour)"          = Every hour
+# "rate(6 hours)"         = Every 6 hours
+
+# -----------------------------------------------------------------------------
+# EFS SETTINGS
+# -----------------------------------------------------------------------------
+
+efs_encrypted        = true
+efs_performance_mode = "generalPurpose"
+efs_throughput_mode  = "bursting"
+
+# -----------------------------------------------------------------------------
+# LOGGING
+# -----------------------------------------------------------------------------
+
+log_retention_days = 30
