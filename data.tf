@@ -183,14 +183,14 @@ data "aws_iam_policy_document" "scheduler_policy" {
   statement {
     effect    = "Allow"
     actions   = ["ecs:RunTask"]
-    resources = [aws_ecs_task_definition.app.arn]
+    resources = ["${replace(aws_ecs_task_definition.app.arn, "/:\\d+$/", "")}:*"]
+  }
 
-    # Restrict to specific cluster
-    condition {
-      test     = "ArnEquals"
-      variable = "ecs:cluster"
-      values   = [aws_ecs_cluster.main.arn]
-    }
+  # Allow tagging tasks created by the scheduler
+  statement {
+    effect    = "Allow"
+    actions   = ["ecs:TagResource"]
+    resources = ["arn:aws:ecs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:task/${aws_ecs_cluster.main.name}/*"]
   }
 
   # Allow passing the execution and task roles to ECS
@@ -201,5 +201,10 @@ data "aws_iam_policy_document" "scheduler_policy" {
       aws_iam_role.ecs_execution.arn,
       aws_iam_role.ecs_task.arn,
     ]
+    condition {
+      test     = "StringLike"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
   }
 }

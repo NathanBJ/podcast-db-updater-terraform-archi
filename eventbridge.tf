@@ -54,6 +54,10 @@ resource "aws_scheduler_schedule" "ecs_task" {
   # Timezone for the schedule (IANA format)
   schedule_expression_timezone = var.schedule_timezone
 
+# run only between now and three hours from now
+  #start_date = formatdate("YYYY-MM-DD'T'hh:mm:ssZ", timestamp())
+  #end_date   = formatdate("YYYY-MM-DD'T'hh:mm:ssZ", timeadd(timestamp(), "4h"))
+
   # ---------------------------------------------------------------------------
   # FLEXIBLE TIME WINDOW
   # ---------------------------------------------------------------------------
@@ -112,16 +116,6 @@ resource "aws_scheduler_schedule" "ecs_task" {
         subnets          = var.subnet_ids
         security_groups  = [aws_security_group.ecs.id]
         assign_public_ip = var.assign_public_ip
-      }
-
-      # Optionally override container settings at runtime
-      # placement_constraints { }
-      # placement_strategy { }
-
-      # Tags for the launched task
-      tags = {
-        ScheduledBy = "eventbridge-scheduler"
-        Schedule    = var.schedule_expression
       }
     }
 
