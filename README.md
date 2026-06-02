@@ -241,12 +241,4 @@ terraform destroy
 
 **Note**: ECR repository must be empty (or set `force_delete = true`).
 
-## Security Best Practices
-
-1. **Never commit** `terraform.tfvars` with sensitive data
-2. **Use remote state** with encryption for production
-3. **Enable encryption** on EFS and ECR
-4. **Use least privilege** IAM policies
-5. **Review security groups** regularly
-6. **Enable AWS CloudTrail** for audit logging
 
