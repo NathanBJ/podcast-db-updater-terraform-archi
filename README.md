@@ -250,21 +250,3 @@ terraform destroy
 5. **Review security groups** regularly
 6. **Enable AWS CloudTrail** for audit logging
 
-
-
-## Debugging commands
-'''
-TASK_ARN=$(aws ecs run-task   --cluster bkhk-podcast-pipeline-tf-dev   --task-definition bkhk-podcast-pipeline-tf-dev   --launch-type FARGATE --enable-execute-command  --network-configuration "awsvpcConfiguration={subnets=[subnet-00bf4601edba98fb2,subnet-0f1f5abd4e8950cd6,subnet-0296907ab9d5cc3dd],securityGroups=[sg-049d30d2f73dd2c82],assignPublicIp=ENABLED}" --overrides '{"containerOverrides":[{"name":"app","command":["sleep","3600"]}]}' --query 'tasks[0].taskArn' --output text)
-'''
-'''
-aws ecs execute-command   --cluster bkhk-podcast-pipeline-tf-dev   --task $TASK_ARN   --container app   --interactive   --command "/bin/sh"
-``` 
- aws ecs execute-command \
-  --cluster bkhk-podcast-pipeline-tf-dev \
-  --task $TASK_ARN \
-  --container app \
-  --interactive \
-  --command "/bin/sh"
-
-  TASK_ARN=$(aws ecs run-task   --cluster bkhk-podcast-pipeline-tf-dev   --task-definition bkhk-podcast-pipeline-tf-dev   --launch-type FARGATE --enable-execute-command  --network-configuration "awsvpcConfiguration={subnets=[subnet-00bf4601edba98fb2,subnet-0f1f5abd4e8950cd6,subnet-0296907ab9d5cc3dd],securityGroups=[sg-049d30d2f73dd2c82],assignPublicIp=ENABLED}" --overrides '{"containerOverrides":[{"name":"app","command":["sleep","3600"]}]}' --query 'tasks[0].taskArn' --output text)
-nathan@NathanComputer:~/Documents/bkhk_podcast_db_updater$ aws ecs execute-command   --cluster bkhk-podcast-pipeline-tf-dev   --task $TASK_ARN   --container app   --interactive   --command "/bin/sh"
